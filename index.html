@@ -1,0 +1,901 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teste de Conhecimento</title>
+    <style>
+        /* IMPORTAÇÃO DE FONTE ESTILO GIZ/RABISCO */
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght=700&display=swap');
+
+        :root {
+            --bg-light-blue: #bae6fd;     /* O tom de azul claro original para o fundo de tudo */
+            --bar-define-blue: #028de0;   /* O tom azul firme para legendas e barras de seleção */
+            --dark-blue-text: #0f172a;    
+            --green-success: #28a745;     
+            --red-error: #dc3545;         
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-light-blue);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--dark-blue-text);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* FILTRO REFORÇADO PARA EFEITO DE VOLUME 3D NOS EMOJIS */
+        span, button, .option-touch-btn {
+            filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.15)) 
+                    drop-shadow(4px 8px 6px rgba(0, 0, 0, 0.18))
+                    saturate(1.3) 
+                    contrast(1.05);
+        }
+
+        /* CABEÇALHO DO JOGO */
+        header {
+            background-color: var(--bg-light-blue);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .score-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .score-box {
+            background: #ffffff;
+            padding: 8px 14px;
+            border-radius: 24px;
+            font-weight: bold;
+            font-size: 1.3rem; 
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--dark-blue-text);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+        }
+
+        .header-actions-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-end;
+        }
+
+        .btn-header-action {
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.95rem; 
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-align: center;
+            width: 120px;
+        }
+
+        .btn-header-reiniciar {
+            background-color: var(--green-success);
+            box-shadow: 0 4px 0 #1e6b35, 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .btn-header-reiniciar:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e6b35;
+        }
+
+        .btn-header-sair {
+            background-color: var(--red-error);
+            box-shadow: 0 4px 0 #a71d2a, 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .btn-header-sair:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #a71d2a;
+        }
+
+        /* BARRA DE PROGRESSO */
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--bar-define-blue), #28a745);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        /* ÁREA PRINCIPAL DO JOGO */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            position: relative;
+        }
+
+        /* BARRA DE LEGENDA DO ESTIMULO */
+        .legend-bar-full {
+            background-color: var(--bar-define-blue);
+            width: 100%;
+            padding: 14px 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+
+        #stimulus-container {
+            font-size: clamp(3rem, 8vh, 4.5rem); 
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            white-space: nowrap;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* FORMATAÇÃO DA TELA VERTICAL */
+        .options-dual-row {
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            width: 90%;
+            max-width: 600px;
+            margin: auto; 
+            padding: 20px 0;
+            gap: 30px; 
+            flex: 1;
+        }
+
+        .option-touch-btn {
+            background: #ffffff;
+            border: 6px solid transparent; 
+            border-radius: 24px;
+            width: 100%;
+            max-width: 150px;       
+            height: auto;
+            aspect-ratio: 1 / 1; 
+            font-size: clamp(3.5rem, 12vh, 5rem); 
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.1s ease;
+            padding: 10px;          
+        }
+
+        /* AJUSTE EXCLUSIVO PARA A TELA HORIZONTAL (LANDSCAPE) */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .options-dual-row {
+                margin-top: auto;      
+                margin-bottom: auto;   
+                padding: 15px 0;
+                gap: 40px;             
+                max-width: 500px;
+                flex: none;            
+            }
+            .option-touch-btn {
+                max-width: 180px;      
+                font-size: clamp(3.2rem, 24vh, 4.5rem); 
+                border-width: 5px;
+                border-radius: 24px;
+                padding: 8px;
+            }
+        }
+
+        .option-touch-btn:active {
+            transform: scale(0.95);
+        }
+
+        .big-emoji-fix {
+            display: inline-block;
+            transform: scale(1.15);
+        }
+
+        .option-touch-btn.correct-highlight {
+            border-color: var(--green-success) !important;
+            background-color: #f0fdf4;
+        }
+
+        .option-touch-btn.wrong-highlight {
+            border-color: var(--red-error) !important;
+            background-color: #fef2f2;
+        }
+
+        .feedback-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 1.3rem;
+        }
+
+        /* ÁREA DA LOUSA DE DESENHO */
+        #drawing-canvas-container {
+            width: 90%;
+            max-width: 750px;
+            height: 50vh;
+            background: #ffffff;
+            border: 6px dashed var(--bar-define-blue);
+            border-radius: 32px;
+            margin: auto;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #drawing-canvas {
+            width: 100%;
+            height: 80%;
+            border-radius: 24px 24px 0 0;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .canvas-action-row {
+            width: 100%;
+            height: 20%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8fafc;
+            border-top: 2px solid #e2e8f0;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .btn-finish-canvas {
+            background-color: #e28743;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b66224;
+        }
+        .btn-finish-canvas:active {
+            transform: translateY(3px);
+            box-shadow: 0 0px 0 transparent;
+        }
+
+        /* TROFÉU FINAL */
+        .final-centered-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px; 
+            font-size: clamp(4.5rem, 15vh, 8rem);
+            width: 100vw;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* LIBERAÇÃO DA ROLAGEM DA PÁGINA */
+        .overlay {
+            position: absolute;     
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;      
+            background-color: var(--bg-light-blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            z-index: 100;
+            padding: 30px 20px 80px 20px; 
+        }
+
+        /* QUADRADO AZUL DA CAPA */
+        .capa-card-box {
+            background-color: var(--bar-define-blue); 
+            border-radius: 36px;
+            width: 95%;
+            max-width: 500px;
+            padding: 45px 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin: auto 0;
+        }
+
+        .title-chalk {
+            font-family: 'Comic Neue', 'Marker Felt', sans-serif;
+            font-size: 2rem;
+            color: #ffffff; 
+            font-weight: 900;
+            letter-spacing: 1px;
+            line-height: 1.3;
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .start-round-btn {
+            background-color: var(--green-success);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 130px;
+            height: 130px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            box-shadow: 0 12px 0 #1e6b35, 0 15px 25px rgba(0,0,0,0.3);
+            transition: all 0.1s ease;
+            flex-shrink: 0;
+        }
+
+        .start-round-btn:active {
+            box-shadow: 0 2px 0 #1e6b35, 0 4px 6px rgba(0,0,0,0.2);
+            transform: translateY(10px);
+        }
+
+        /* MENU DE SELEÇÃO */
+        .menu-title {
+            font-size: 1.7rem; 
+            margin-top: 10px;
+            margin-bottom: 25px; 
+            font-weight: 800; 
+            text-align: center;
+            color: var(--dark-blue-text);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; 
+            width: 100%;
+            max-width: 650px; 
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .menu-btn {
+            background-color: var(--bar-define-blue);
+            border: none;
+            color: white;
+            border-radius: 20px;
+            padding: 22px 24px; 
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-weight: bold;
+            text-align: left;
+            box-shadow: 0 6px 0 #015fa0, 0 8px 12px rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+            width: 100%;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #015fa0, 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .menu-btn-title {
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            width: 100%;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-btn-subtext {
+            font-size: 0.95rem; 
+            color: #f1f5f9;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .exit-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 35px;
+            margin-bottom: 10px; 
+            flex-shrink: 0;
+        }
+
+        .exit-btn {
+            background-color: var(--red-error);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 14px 60px; 
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #a71d2a, 0 8px 12px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+        }
+        .exit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 transparent;
+        }
+
+        .menu-footer-signature {
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: var(--dark-blue-text);
+            font-weight: bold;
+            line-height: 1.4;
+            padding-top: 30px;
+            flex-shrink: 0;
+        }
+
+        footer {
+            background-color: rgba(0, 0, 0, 0.05);
+            min-height: 50px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .signature { 
+            width: 100%;
+            text-align: right; 
+            font-size: 11px; 
+            color: var(--dark-blue-text); 
+            font-weight: bold; 
+            padding-right: 20px;
+            line-height: 1.3;
+        }
+        
+        .locked { pointer-events: none !important; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header id="game-header" class="hidden">
+        <div class="header-top-row">
+            <div class="score-container">
+                <div class="score-box" style="border: 3px solid #bbf7d0;">✅ <span id="count-correct">0</span></div>
+                <div class="score-box" style="border: 3px solid #fecdd3;">❌ <span id="count-wrong">0</span></div>
+            </div>
+            <div class="header-actions-block">
+                <button class="btn-header-action btn-header-reiniciar" onclick="restartCurrentQuiz()">⟲ Reiniciar</button>
+                <button class="btn-header-action btn-header-sair" onclick="exitToMenu()">🚪 Sair</button>
+            </div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text-row">
+            <span id="progress-label-left">Item 1 de 5</span>
+            <span id="progress-label-right">0%</span>
+        </div>
+    </header>
+
+    <div id="page-capa" class="overlay">
+        <div class="capa-card-box">
+            <h1 class="title-chalk">TESTE DE CONHECIMENTO</h1>
+            
+            <button class="start-round-btn" onclick="goToPageMenu()">
+                INICIAR
+            </button>
+        </div>
+
+        <div class="menu-footer-signature">
+            Desenvolvido por<br>@NayaneCSilva
+        </div>
+    </div>
+
+    <div id="page-menu" class="overlay hidden">
+        <h2 class="menu-title">CAMPOS DE EXPERIÊNCIA</h2>
+        <div class="menu-container">
+            <button class="menu-btn" onclick="startQuiz('eo')">
+                <span class="menu-btn-title">O EU, O OUTRO E O NÓS</span>
+                <span class="menu-btn-subtext"><strong>Objetivo:</strong> Demonstrar empatia. <br><strong>Pré-requisito:</strong> Compreender e identificar emoções.</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('cg')">
+                <span class="menu-btn-title">CORPO, GESTOS E MOVIMENTOS</span>
+                <span class="menu-btn-subtext"><strong>Objetivo:</strong> Adotar hábitos de autocuidado. <br><strong>Pré-requisito:</strong> Aprender higiene básica.</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('ts')">
+                <span class="menu-btn-title">TRAÇOS, SONS, CORES E FORMAS</span>
+                <span class="menu-btn-subtext"><strong>Objetivo:</strong> Expressar-se por artes visuais. <br><strong>Pré-requisito:</strong> Realizar garatujas e desenhos livres.</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('ef')">
+                <span class="menu-btn-title">ESCUTA, FALA, PENSAMENTO E IMAGINAÇÃO</span>
+                <span class="menu-btn-subtext"><strong>Objetivo:</strong> Expressar ideias e desejos. <br><strong>Pré-requisito:</strong> Compreender e relacionar imagens e ações à fala funcional ou à CAA.</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('et')">
+                <span class="menu-btn-title">ESPAÇOS, TEMPOS, QUANTIDADES, RELAÇÕES E TRANSFORMAÇÕES</span>
+                <span class="menu-btn-subtext"><strong>Objetivo:</strong> Estabelecer relações de comparação. <br><strong>Pré-requisito:</strong> Discriminar e relacionar itens por características.</span>
+            </button>
+        </div>
+        <div class="exit-container">
+            <button class="exit-btn" onclick="goToPageCapa()">SAIR</button>
+        </div>
+
+        <div class="menu-footer-signature">
+            Desenvolvido por<br>@NayaneCSilva
+        </div>
+    </div>
+
+    <main id="game-area" class="hidden">
+        
+        <div class="legend-bar-full">
+            <div id="stimulus-container"></div>
+        </div>
+
+        <div id="drawing-canvas-container" class="hidden">
+            <canvas id="drawing-canvas"></canvas>
+            <div class="canvas-action-row">
+                <button class="btn-finish-canvas" onclick="forceFinishCanvas()">🏆 Finalizar Desenho</button>
+            </div>
+        </div>
+
+        <div id="response-bar" class="options-dual-row"></div>
+
+    </main>
+
+    <footer id="footer-area" class="hidden">
+        <div class="signature">Desenvolvido por<br>@NayaneCSilva</div>
+    </footer>
+
+    <script>
+        const baseQuestions = {
+            eo: {
+                items: [
+                    { frase: 'no emoji feliz', legenda: '👈 😁', correct: '😁', wrong: '😭' },
+                    { frase: 'no emoji triste', legenda: '👈 😭', correct: '😭', wrong: '😁' },
+                    { frase: 'no emoji assustado', legenda: '👈 😨', correct: '😨', wrong: '😎' },
+                    { frase: 'no emoji bravo', legenda: '👈 😡', correct: '😡', wrong: '😊' },
+                    { frase: 'no emoji de sono', legenda: '👈 😴', correct: '😴', wrong: '🤢' }
+                ]
+            },
+            cg: {
+                items: [
+                    { frase: 'no emoji de banho', legenda: '👈 🛀', correct: '🛀', wrong: '🏃' },
+                    { frase: 'no que usamos para escovar o dente', legenda: '👈 🦷', correct: '🪥', wrong: '✂️' },
+                    { frase: 'no que usamos para tomar banho', legenda: '👈 🛀', correct: '🚿', wrong: '⚽' },
+                    { frase: 'no que usamos para lavar as mãos', legenda: '👈 🚿 🙌', correct: '🧼', wrong: '🧸' },
+                    { frase: 'no que usamos para cortar o cabelo', legenda: '👈 💇', correct: '✂️', wrong: '⚽' }
+                ]
+            },
+            ts: {
+                items: [
+                    { frase: 'na tela e desenhe', legenda: '👈 🖍️', correct: 'canvas_special', wrong: '' }
+                ]
+            },
+            ef: {
+                items: [
+                    { frase: 'na bola', legenda: '👈 ⚽', correct: '⚽', wrong: '✂️' },
+                    { frase: 'no gatinho', legenda: '👈 🐱', correct: '🐱', wrong: '🔑' },
+                    { frase: 'no carro', legenda: '👈 🚗', correct: '🚗', wrong: '🍏' },
+                    { frase: 'no cachorro', legenda: '👈 🐶', correct: '🐶', wrong: '🪣' },
+                    { frase: 'na maçã', legenda: '👈 🍎', correct: '🍎', wrong: '✈️' }
+                ]
+            },
+            et: {
+                items: [
+                    { frase: 'na cor azul', legenda: '👈 🟦', correct: '🟦', wrong: '🟨' },
+                    { frase: 'no círculo', legenda: '👈 🔵', correct: '🔵', wrong: '🟦' },
+                    { frase: 'na cor amarela', legenda: '👈 🟨', correct: '🟨', wrong: '🟥' },
+                    { frase: 'no quadrado', legenda: '👈 🟩', correct: '🟩', wrong: '<span class="big-emoji-fix">🔺</span>' },
+                    { frase: 'na cor vermelha', legenda: '👈 🟥', correct: '🟥', wrong: '🟦' }
+                ]
+            }
+        };
+
+        let activeQuizItems = [];
+        let currentQuestionIndex = 0;
+        let currentSelectedCampo = '';
+        let totalCorrect = 0;
+        let totalWrong = 0;
+        const synth = window.speechSynthesis;
+
+        let isDrawing = false;
+        let canvas, ctx;
+        let canvasTimer = null;
+
+        function speakText(text, callback) {
+            synth.cancel(); 
+            setTimeout(() => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.85;
+                
+                document.body.classList.add('locked');
+                utterance.onend = () => {
+                    document.body.classList.remove('locked');
+                    if (callback) callback();
+                };
+                utterance.onerror = () => {
+                    document.body.classList.remove('locked');
+                    if (callback) callback();
+                };
+                synth.speak(utterance);
+            }, 60);
+        }
+
+        function goToPageMenu() {
+            document.getElementById('page-capa').classList.add('hidden');
+            document.getElementById('page-menu').classList.remove('hidden');
+            window.scrollTo(0, 0);
+            speakText("Selecione um campo de experiência.");
+        }
+
+        function goToPageCapa() {
+            document.getElementById('page-menu').classList.add('hidden');
+            document.getElementById('page-capa').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function exitToMenu() {
+            if (canvasTimer) clearTimeout(canvasTimer);
+            synth.cancel();
+            document.body.classList.remove('locked');
+            
+            const activeFinals = document.querySelectorAll('.final-centered-container');
+            activeFinals.forEach(el => el.remove());
+
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('game-area').classList.add('hidden');
+            document.getElementById('footer-area').classList.add('hidden');
+            document.getElementById('drawing-canvas-container').classList.add('hidden');
+            document.getElementById('page-menu').classList.remove('hidden');
+            window.scrollTo(0, 0);
+            speakText("Escolha outro campo de experiência.");
+        }
+
+        function startQuiz(campo) {
+            if (canvasTimer) clearTimeout(canvasTimer);
+            currentSelectedCampo = campo;
+            document.getElementById('page-menu').classList.add('hidden');
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('game-area').classList.remove('hidden');
+            document.getElementById('footer-area').classList.remove('hidden');
+            
+            const oldFinal = document.querySelector('.final-centered-container');
+            if (oldFinal) oldFinal.remove();
+
+            activeQuizItems = [...baseQuestions[campo].items];
+            currentQuestionIndex = 0;
+            totalCorrect = 0;
+            totalWrong = 0;
+            
+            updateScoreboard();
+            buildQuestionLayout();
+        }
+
+        function restartCurrentQuiz() {
+            if(currentSelectedCampo) startQuiz(currentSelectedCampo);
+        }
+
+        function updateScoreboard() {
+            document.getElementById('count-correct').innerText = totalCorrect;
+            document.getElementById('count-wrong').innerText = totalWrong;
+            
+            const totalItems = activeQuizItems.length;
+            const percent = Math.round((currentQuestionIndex / totalItems) * 100);
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('progress-label-left').innerText = `Item ${Math.min(currentQuestionIndex + 1, totalItems)} de ${totalItems}`;
+            document.getElementById('progress-label-right').innerText = `${percent}%`;
+        }
+
+        function buildQuestionLayout() {
+            updateScoreboard();
+            const currentData = activeQuizItems[currentQuestionIndex];
+            
+            const legendBar = document.querySelector('.legend-bar-full');
+            legendBar.style.backgroundColor = 'var(--bar-define-blue)';
+            legendBar.style.boxShadow = '0 6px 12px rgba(0,0,0,0.15)';
+            
+            document.getElementById('stimulus-container').innerHTML = `
+                <span style="color: white;">${currentData.legenda}</span>
+            `;
+            
+            const responseBar = document.getElementById('response-bar');
+            const canvasContainer = document.getElementById('drawing-canvas-container');
+            
+            if (currentData.correct === 'canvas_special') {
+                canvasContainer.classList.remove('hidden');
+                responseBar.classList.add('hidden');
+                initSpecialDrawingCanvas();
+            } else {
+                canvasContainer.classList.add('hidden');
+                responseBar.classList.remove('hidden');
+                responseBar.innerHTML = '';
+                
+                const structuralOptions = [currentData.correct, currentData.wrong].sort(() => Math.random() - 0.5);
+                
+                structuralOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-touch-btn';
+                    button.innerHTML = option;
+                    button.onclick = () => evaluateResponse(button, option, currentData);
+                    responseBar.appendChild(button);
+                });
+            }
+
+            speakText(`Toque ${currentData.frase}`);
+        }
+
+        function evaluateResponse(clickedButton, chosenOption, dataInstance) {
+            document.body.classList.add('locked');
+            const allButtons = document.querySelectorAll('.option-touch-btn');
+
+            if (chosenOption === dataInstance.correct) {
+                totalCorrect++;
+                clickedButton.classList.add('correct-highlight');
+                clickedButton.innerHTML += `<span class="feedback-badge">✅</span>`;
+                
+                speakText("Muito bem! Você acertou!", () => {
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        document.body.classList.remove('locked');
+                        
+                        if (currentQuestionIndex < activeQuizItems.length) {
+                            buildQuestionLayout();
+                        } else {
+                            finalizeQuizFlow();
+                        }
+                    }, 1000);
+                });
+            } else {
+                totalWrong++;
+                clickedButton.classList.add('wrong-highlight');
+                clickedButton.innerHTML += `<span class="feedback-badge">❌</span>`;
+                
+                allButtons.forEach(btn => {
+                    if(btn.innerHTML.trim().includes(dataInstance.correct)) {
+                        btn.classList.add('correct-highlight');
+                        btn.innerHTML += `<span class="feedback-badge">✅</span>`;
+                    }
+                });
+
+                speakText("Tente novamente.", () => {
+                    setTimeout(() => {
+                        document.body.classList.remove('locked');
+                        buildQuestionLayout();
+                    }, 1200);
+                });
+            }
+        }
+
+        function initSpecialDrawingCanvas() {
+            canvas = document.getElementById('drawing-canvas');
+            ctx = canvas.getContext('2d');
+            isDrawing = false;
+
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            ctx.strokeStyle = '#028de0';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', drawingMove);
+            canvas.addEventListener('mouseup', stopDraw);
+
+            canvas.addEventListener('touchstart', (e) => { startDraw(e.touches[0]); });
+            canvas.addEventListener('touchmove', (e) => { drawingMove(e.touches[0]); });
+            canvas.addEventListener('touchend', stopDraw);
+
+            if (canvasTimer) clearTimeout(canvasTimer);
+            canvasTimer = setTimeout(() => {
+                forceFinishCanvas();
+            }, 180000);
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            ctx.beginPath();
+            const rect = canvas.getBoundingClientRect();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function drawingMove(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+        }
+
+        function forceFinishCanvas() {
+            if (canvasTimer) clearTimeout(canvasTimer);
+            totalCorrect = 1;
+            currentQuestionIndex = 1;
+            document.getElementById('drawing-canvas-container').classList.add('hidden');
+            finalizeQuizFlow();
+        }
+
+        function finalizeQuizFlow() {
+            updateScoreboard();
+            document.getElementById('response-bar').innerHTML = '';
+            document.getElementById('drawing-canvas-container').classList.add('hidden');
+            
+            const legendBar = document.querySelector('.legend-bar-full');
+            legendBar.style.backgroundColor = 'transparent';
+            legendBar.style.boxShadow = 'none';
+            document.getElementById('stimulus-container').innerHTML = '';
+            
+            const mainGameArea = document.getElementById('game-area');
+            
+            const oldFinals = document.querySelectorAll('.final-centered-container');
+            oldFinals.forEach(el => el.remove());
+
+            const finalContainer = document.createElement('div');
+            finalContainer.className = 'final-centered-container';
+            finalContainer.innerHTML = `<span>👏</span><span>🏆</span>`;
+            mainGameArea.appendChild(finalContainer);
+            
+            speakText("Parabéns! Você é muito inteligente!");
+        }
+    </script>
+</body>
+</html>
